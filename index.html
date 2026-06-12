@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Coordinación — Plataforma</title>
+  <style>
+    :root{
+      --bg:#0B1020;
+      --surface:rgba(18,24,40,0.88);
+      --surface-2:rgba(22,28,46,0.76);
+      --border:rgba(255,255,255,0.06);
+      --text:#E6EDF3;
+      --muted:#9AA6B2;
+      --accent:#5B7BFF;
+      --accent-2:#3B5BFF;
+      --success:#2ECC8A;
+      --warn:#FFB36B;
+      --radius:12px;
+      --radius-sm:10px;
+      --gap-xs:8px; --gap-sm:12px; --gap-md:16px; --gap-lg:24px; --gap-xl:32px;
+      --shadow-1: 0 8px 28px rgba(3,8,18,0.45);
+      --shadow-2: 0 18px 48px rgba(3,8,18,0.55);
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *{ box-sizing: border-box; }
+    html{ scroll-behavior: smooth; }
+    body{ margin:0; min-height:100vh; background:var(--bg); color:var(--text); line-height:1.5; }
+
+    /* Page layout */
+    .page-shell{ max-width:1280px; margin:0 auto; padding:24px; }
+    .topbar{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:6px 0 18px; }
+    .brand{ display:flex; align-items:center; gap:12px; }
+    .brand-figure{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; color:#fff; font-weight:700; background:linear-gradient(180deg,var(--accent),var(--accent-2)); box-shadow:var(--shadow-1); }
+    .brand h1{ margin:0; font-size:20px; font-weight:700; }
+    .brand p{ margin:0; font-size:13px; color:var(--muted); }
+
+    .content-grid{ display:grid; grid-template-columns: 1.6fr 0.9fr; gap:28px; align-items:start; }
+    @media (max-width:1024px){ .content-grid{ grid-template-columns:1fr; } }
+
+    /* Panels & cards */
+    .panel{ background:var(--surface); border-radius:var(--radius); padding:24px; border:1px solid var(--border); box-shadow:var(--shadow-1); backdrop-filter: blur(8px); }
+    .panel-quiet{ background:var(--surface-2); }
+    .panel-header{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
+    .panel-header h2{ margin:0; font-size:18px; font-weight:600; }
+    .panel-header p{ margin:0; color:var(--muted); font-size:13px; max-width:46ch; }
+
+    .status-chip{ display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); color:var(--text); font-size:13px; }
+
+    /* Auth card */
+    .auth-card{ max-width:760px; margin:0 auto; border-radius:14px; padding:0; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.03); display:flex; overflow:hidden; }
+    .auth-grid{ display:flex; width:100%; }
+    .auth-hero{ flex:0 0 44%; padding:28px 24px; background:linear-gradient(180deg, rgba(11,16,32,0.6), rgba(18,24,40,0.45)); border-right:1px solid var(--border); display:flex; flex-direction:column; gap:12px; }
+    .auth-hero h2{ margin:0; font-size:22px; font-weight:700; }
+    .auth-hero p{ margin:0; color:var(--muted); font-size:14px; line-height:1.4; }
+    .auth-hero .features{ margin-top:12px; display:grid; gap:8px; }
+    .feature-pill{ display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,0.02); color:var(--muted); font-size:13px; }
+
+    .auth-forms{ flex:1; padding:22px 26px; display:flex; flex-direction:column; gap:10px; }
+    .auth-forms h3{ margin:0; font-size:18px; font-weight:600; }
+    .auth-card .sub{ margin:0 0 6px; color:var(--muted); font-size:13px; }
+    .auth-tabs{ display:flex; gap:12px; margin-bottom:8px; }
+    .auth-tabs button{ padding:10px 14px; border-radius:10px; background:transparent; border:1px solid transparent; color:var(--text); font-weight:600; }
+    .auth-tabs button.active{ background:rgba(91,123,255,0.08); border-color:rgba(91,123,255,0.12); }
+    /* Auth forms */
+    .auth-form{ display:none; }
+    .auth-form.active{ display:block; }
+    /* Inputs */
+    .input{ width:100%; padding:12px 14px; border-radius:var(--radius-sm); background:rgba(12,16,28,0.5); border:1px solid var(--border); color:var(--text); font-size:15px; transition: box-shadow .18s ease, border-color .18s ease, transform .12s ease; }
+    .input::placeholder{ color: #6f7982; }
+    .input:focus{ outline:none; border-color: rgba(91,123,255,0.28); box-shadow:0 0 0 6px rgba(91,123,255,0.08); transform: translateY(-1px); }
+    .input.error{ border-color:var(--warn); box-shadow:0 0 0 6px rgba(255,179,107,0.06); }
+
+    /* Buttons */
+    .button-row{ display:flex; gap:12px; flex-wrap:wrap; }
+    .btn{ padding:10px 16px; border-radius:10px; font-weight:600; font-size:15px; cursor:pointer; transition: transform .18s cubic-bezier(.2,.9,.2,1), box-shadow .18s ease, opacity .12s ease; border:1px solid transparent; }
+    .btn-primary{ background:linear-gradient(180deg,var(--accent),var(--accent-2)); color:white; box-shadow:0 12px 30px rgba(59,123,255,0.12); }
+    .btn-primary:hover{ transform:translateY(-2px); box-shadow:var(--shadow-2); }
+    .btn-primary:active{ transform:translateY(0) scale(.998); box-shadow:0 8px 20px rgba(3,8,18,0.45); }
+    .btn-ghost{ background:transparent; border:1px solid var(--border); color:var(--text); }
+    .btn:disabled{ opacity:0.5; cursor:not-allowed; transform:none; box-shadow:none; }
+
+    /* Loading spinner inside button */
+    .spinner{ display:inline-block; width:16px; height:16px; border:2px solid rgba(255,255,255,0.16); border-top-color:#fff; border-radius:50%; animation:spin .9s linear infinite; vertical-align:middle; }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
+
+    /* Video grid */
+    #video-grid{ display:grid; gap:14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    #video-grid video{ width:100%; border-radius:12px; background:#000; min-height:120px; object-fit:cover; }
+
+    /* Participants */
+    #participants-list{ list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+    #participants-list li{ padding:12px 14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    #participants-list li:hover{ transform:translateX(2px); background:rgba(91,123,255,0.03); }
+
+    /* Admin table */
+    #admin-users-table{ width:100%; border-collapse:collapse; border-radius:10px; overflow:hidden; }
+    #admin-users-table th, #admin-users-table td{ padding:12px 14px; font-size:14px; color:var(--text); border-bottom:1px solid rgba(255,255,255,0.03); }
+    #admin-users-table thead th{ color:var(--muted); font-weight:700; text-align:left; }
+
+    /* Section layout */
+    .section-card{ padding:20px; border-radius:12px; background:var(--surface); border:1px solid var(--border); display:flex; flex-direction:column; gap:12px; }
+    .section-card h3{ margin:0; font-size:16px; font-weight:600; }
+    .section-card p{ margin:0; color:var(--muted); font-size:13px; }
+    .section-card .subtitle{ color:var(--muted); font-size:13px; margin:2px 0 0 0; }
+
+    .sections-stack{ display:flex; flex-direction:column; gap:20px; }
+
+    .status-badge{ padding:12px 16px; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); font-size:14px; color:var(--muted); }
+    .status-badge.connected{ border-color:rgba(46,204,138,0.24); color:#2ECC8A; background:rgba(46,204,138,0.04); }
+    .status-badge.error{ border-color:rgba(255,179,107,0.24); color:#FFB36B; background:rgba(255,179,107,0.04); }
+
+    /* Button groups by intent */
+    .btn-group-primary{ display:flex; gap:12px; flex-wrap:wrap; }
+    .btn-group-secondary{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+
+    /* Tabs */
+    .view-tabs{ display:flex; gap:8px; margin-left:auto; }
+    .view-tab-btn{ padding:8px 14px; border-radius:8px; background:transparent; border:1px solid transparent; color:var(--muted); font-weight:600; font-size:14px; cursor:pointer; transition: all .18s ease; }
+    .view-tab-btn:hover{ color:var(--text); background:rgba(255,255,255,0.03); }
+    .view-tab-btn.active{ color:var(--accent); border-color:var(--accent); background:rgba(91,123,255,0.08); }
+    .view-tab-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+
+    .view-container{ display:none; }
+    .view-container.active{ display:block; }
+
+    /* Utility */
+    .muted{ color:var(--muted); }
+    .card{ padding:20px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); }
+
+    @media (max-width:640px){ .page-shell{ padding:20px 16px; } .button-row{ gap:10px; } .btn{ width:100%; } .section-card{ padding:16px; } }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-figure">C</div>
+        <div>
+          <h1>Centro de Coordinación</h1>
+          <p>Plataforma de colaboración en tiempo real para equipos de emergencia.</p>
+        </div>
+      </div>
+      <div class="view-tabs" id="view-tabs-container" style="display:none;">
+        <button id="tab-coordination" class="view-tab-btn active" onclick="switchViewTab('coordination')">Coordinación</button>
+        <button id="tab-admin" class="view-tab-btn" onclick="openAdminPanel()">Administración</button>
+      </div>
+      <div class="status-chip" id="global-status">Listo para iniciar sesión</div>
+    </header>
+
+    <div class="content-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Acceso y control</h2>
+            <p>Inicia sesión o regístrate para acceder a las salas de coordinación. El panel se actualizará según tu rol.</p>
+          </div>
+          <div class="status-chip">SaaS Experience</div>
+        </div>
+
+        <div id="auth-panel" class="auth-card">
+          <div class="auth-grid">
+            <div class="auth-hero" aria-hidden="true">
+              <h2>Acceso</h2>
+              <p>Inicia sesión para unirte a las sesiones en tiempo real y coordinar con tu equipo.</p>
+              <div class="features">
+                <div class="feature-pill">🔒 Sesiones seguras</div>
+                <div class="feature-pill">🚀 Baja latencia</div>
+                <div class="feature-pill">👥 Control de roles</div>
+              </div>
+            </div>
+
+            <div class="auth-forms">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                <div>
+                  <h3 style="margin:0;">Bienvenido</h3>
+                  <p class="sub">Accede con tu cuenta para comenzar.</p>
+                </div>
+              </div>
+
+              <div class="auth-tabs">
+                <button id="tab-login" onclick="switchTab('login')" class="active">Iniciar Sesión</button>
+                <button id="tab-register" onclick="switchTab('register')">Registrarse</button>
+              </div>
+
+              <div id="login-form" class="auth-form active">
+                <input id="login-username" class="input" placeholder="Usuario" type="text" />
+                <input id="login-password" class="input" placeholder="Contraseña" type="password" />
+                <div class="button-row" style="margin-top:8px;"><button id="login-btn" class="btn btn-primary" onclick="handleLogin()">Iniciar Sesión</button></div>
+                <p id="login-status" style="color: #f87171; font-size: 12px; min-height:18px;"></p>
+              </div>
+
+              <div id="register-form" class="auth-form">
+                <input id="register-username" class="input" placeholder="Usuario" type="text" />
+                <input id="register-password" class="input" placeholder="Contraseña" type="password" />
+                <select id="register-role" class="input"><option value="USER">Usuario</option></select>
+                <div class="button-row" style="margin-top:8px;"><button id="register-btn" class="btn btn-ghost" onclick="handleRegister()">Registrarse</button></div>
+                <p id="register-status" style="color: #f87171; font-size: 12px; min-height:18px;"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="app-panel" class="panel" style="display:none;">
+          <div class="panel-header">
+            <div>
+              <h2 id="panel-title">Sala de Coordinación</h2>
+              <p id="user-info">Usuario: <span id="username-display"></span> | Rol: <span id="role-display"></span></p>
+            </div>
+            <button id="btn-logout" class="btn btn-ghost" onclick="handleLogout()">Cerrar sesión</button>
+          </div>
+
+          <!-- VISTA 1: COORDINACIÓN -->
+          <div id="view-coordination" class="view-container active">
+            <div class="sections-stack">
+              <!-- SECCIÓN 1: CONEXIÓN -->
+              <div class="section-card">
+                <div>
+                  <h3>🔗 Conexión</h3>
+                  <p class="subtitle">Conecta al servidor de coordinación</p>
+                </div>
+                <button id="btn-connect" class="btn btn-primary">Conectar al servidor</button>
+                <div id="connection-status" class="status-badge">Estado: Desconectado</div>
+              </div>
+
+              <!-- SECCIÓN 2: CONTROLES DE MEDIA -->
+              <div class="section-card" id="media-controls" style="display:none;">
+                <div>
+                  <h3>🎙️ Controles de media</h3>
+                  <p class="subtitle">Gestiona tu audio, video y pantalla</p>
+                </div>
+                <div class="btn-group-primary">
+                  <button id="btn-publish-audio" class="btn" disabled>Activar micrófono</button>
+                  <button id="btn-publish-video" class="btn" disabled>Activar cámara</button>
+                </div>
+                <div class="btn-group-secondary">
+                  <button id="btn-toggle-mic" class="btn" disabled>Silenciar</button>
+                  <button id="btn-toggle-video" class="btn" disabled>Apagar cámara</button>
+                  <button id="btn-share-screen" class="btn" disabled>Compartir pantalla</button>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 3: GESTIÓN DE SALA -->
+              <div class="section-card" id="room-controls" style="display:none;">
+                <div>
+                  <h3>🚪 Gestión de sala</h3>
+                  <p class="subtitle">Crea una nueva sala o únete a una existente</p>
+                </div>
+                <input id="room-id" class="input" placeholder="ID de sala (ej: room-123)" />
+                <div class="btn-group-primary">
+                  <button id="btn-create-room" class="btn">Crear nueva sala</button>
+                  <button id="btn-join-room" class="btn">Unirse a sala</button>
+                  <button id="btn-leave-room" class="btn" disabled style="color:#FFB36B;">Salir de sala</button>
+                </div>
+              </div>
+
+              <!-- SECCIÓN 4: STREAM DE VIDEO -->
+              <div class="section-card" id="video-section" style="display:none;">
+                <div>
+                  <h3>📹 Transmisión</h3>
+                  <p class="subtitle" id="room-status">Esperando unirse a una sala...</p>
+                </div>
+                <div id="video-grid" style="min-height:200px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISTA 2: ADMINISTRACIÓN -->
+          <div id="view-admin" class="view-container">
+            <div class="sections-stack">
+              <div class="section-card">
+                <div>
+                  <h2 style="margin:0; font-size:18px;">Usuarios activos</h2>
+                  <p class="subtitle">Actualiza roles y controla el acceso en tiempo real</p>
+                </div>
+                <p id="admin-status">&nbsp;</p>
+                <table id="admin-users-table"><thead><tr><th>Usuario</th><th>Rol</th><th>Activo</th><th>Acciones</th></tr></thead><tbody></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel panel-quiet">
+        <div class="panel-header">
+          <div>
+            <h2>Participantes</h2>
+            <p>Visualiza quién está en la sala, su estado de audio y video, y coordina en tiempo real.</p>
+          </div>
+        </div>
+        <ul id="participants-list"></ul>
+      </aside>
+    </div>
+  </div>
+
+  <script type="module" src="/src/voice.js"></script>
+</body>
+</html>
